@@ -1,0 +1,8 @@
+[
+  {
+    "remote": "github",
+    "repository": "samsungexynos7420/TWRP_kernel_samsung_universal7420",
+    "target_path": "kernel/samsung/universal7420",
+    "revision": "android-9.0"
+  }
+]
