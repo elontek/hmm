@@ -55,6 +55,11 @@ BOARD_HAS_LARGE_FILESYSTEM := true
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
 
+# /vendor ayri bir bolum olarak kabul edilsin (recovery/root/vendor gercek dizin
+# olur; aksi halde ramdisk rsync adimi "root/vendor" sembolik baginda hata verir)
+BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
+TARGET_COPY_OUT_VENDOR := vendor
+
 # Recovery / properties
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery.fstab
 TARGET_SYSTEM_PROP := $(DEVICE_PATH)/system.prop
