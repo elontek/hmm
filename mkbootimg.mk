@@ -66,9 +66,18 @@ $(INSTALLED_BOOTIMAGE_TARGET): $(MKBOOTIMG) $(INTERNAL_BOOTIMAGE_FILES) $(BOOTIM
 
 FLASH_IMAGE_TARGET ?= $(PRODUCT_OUT)/recovery.tar
 
-$(INSTALLED_RECOVERYIMAGE_TARGET): $(MKBOOTIMG) $(recovery_ramdisk) $(recovery_kernel) $(RECOVERYIMAGE_EXTRA_DEPS) $(INSTALLED_DTIMAGE_TARGET)
+# Android 12 ramdisk'i gzip ile sikistirir ve LZMA_RAMDISK_TARGETS'i yok sayar.
+# Imaj bolume sigsin diye ramdisk legacy LZMA ile yeniden sikistirilir
+# (kernel decompress tablosunda "lzma" var; "xz" yok, bu yuzden --format=lzma).
+ZEROLTE_RAMDISK_LZMA := $(PRODUCT_OUT)/ramdisk-recovery.lzma
+
+$(ZEROLTE_RAMDISK_LZMA): $(recovery_ramdisk)
+	@echo "----- Recompressing recovery ramdisk with LZMA ------"
+	$(hide) gzip -dc $< | xz --format=lzma -9e -c > $@
+
+$(INSTALLED_RECOVERYIMAGE_TARGET): $(MKBOOTIMG) $(recovery_ramdisk) $(recovery_kernel) $(RECOVERYIMAGE_EXTRA_DEPS) $(INSTALLED_DTIMAGE_TARGET) $(ZEROLTE_RAMDISK_LZMA)
 	@echo "----- Making recovery image ------"
-	$(hide) $(MKBOOTIMG) $(INTERNAL_RECOVERYIMAGE_ARGS) $(INTERNAL_MKBOOTIMG_VERSION_ARGS) $(BOARD_MKBOOTIMG_ARGS) --output $@ $(if $(RECOVERYIMAGE_ID_FILE),--id > $(RECOVERYIMAGE_ID_FILE))
+	$(hide) $(MKBOOTIMG) $(INTERNAL_RECOVERYIMAGE_ARGS) --ramdisk $(ZEROLTE_RAMDISK_LZMA) $(INTERNAL_MKBOOTIMG_VERSION_ARGS) $(BOARD_MKBOOTIMG_ARGS) --output $@ $(if $(RECOVERYIMAGE_ID_FILE),--id > $(RECOVERYIMAGE_ID_FILE))
 	$(hide) $(ZEROLTE_APPEND_DT) $@ $(INSTALLED_DTIMAGE_TARGET) $(BOARD_KERNEL_PAGESIZE)
 	$(hide) echo -n "SEANDROIDENFORCE" >> $@
 	$(hide) $(call assert-max-image-size,$@,$(BOARD_RECOVERYIMAGE_PARTITION_SIZE))
