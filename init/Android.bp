@@ -1,0 +1,5 @@
+cc_library_static {
+    name: "libinit_zerolte",
+    recovery_available: true,
+    srcs: ["init_zerolte.cpp"],
+}
